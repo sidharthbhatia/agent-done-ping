@@ -268,7 +268,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     func handle(tty: String, json: [String: Any]) {
         let event = json["hook_event_name"] as? String ?? ""
         let cwd = json["cwd"] as? String ?? ""
-        let project = cwd.isEmpty ? "Claude Code" : (cwd as NSString).lastPathComponent
+        let agent = (json["agent"] as? String) ?? "Claude"   // hooks from other agents (e.g. Hermes) can set "agent"
+        let project = cwd.isEmpty ? (agent == "Claude" ? "Claude Code" : agent) : (cwd as NSString).lastPathComponent
         let key = tty.isEmpty ? (json["session_id"] as? String ?? cwd) : tty
         switch event {
         case "UserPromptSubmit", "SessionEnd":
@@ -287,7 +288,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                     if watching { return }
                     self.waiting.append(item)
                     self.refreshIcon()
-                    self.notify(title: finished ? "Claude finished" : "Claude needs you",
+                    self.notify(title: finished ? "\(agent) finished" : "\(agent) needs you",
                                 body: finished ? project : "\(project): \(message)", key: key, tty: tty)
                 }
             }
