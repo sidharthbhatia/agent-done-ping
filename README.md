@@ -45,8 +45,22 @@ A small folder, `~/.agent-done-ping/`, holds a hook script, short-lived event fi
 - Needs macOS 13 or newer. It has not been tried on an Intel Mac.
 - Jumping to a tab works in the built-in **Terminal** app only. Sessions in iTerm, VS Code and others still ping, but a click cannot jump to them.
 - It cannot tell two sessions apart if they share one tab.
-- Only Claude Code is supported for now.
+- Built for Claude Code. Other agents can use it too: see "Using it with other agents" below.
 - It is not notarized by Apple. Read [install.sh](install.sh) and the source before running if you like.
+
+## Using it with other agents
+
+The app reads small event files that the hook writes into `~/.agent-done-ping/events/`. Any agent that can run a script can send one. The first line is the Terminal tab it runs in (for example `/dev/ttys003`, or empty), the rest is JSON:
+
+```json
+{"hook_event_name": "Stop", "session_id": "my-agent", "agent": "Hermes"}
+```
+
+- `hook_event_name`: `Stop` (finished) or `Notification` (needs you, with an optional `message`). `UserPromptSubmit` and `SessionEnd` clear the entry.
+- `agent` (new in 1.1.0, optional): the name shown in the notification, so it reads "Hermes finished" instead of "Claude finished". Leave it out and it says "Claude", as before.
+- Give it the tab's `tty` on the first line if you want the ping to stay quiet while you watch that tab and clear when you come back to it. With no tab it still pings, but it will not clear by itself.
+
+Pipe the JSON into `~/.agent-done-ping/hook.sh` to let it find the tab from the calling process.
 
 ## Build it yourself
 
